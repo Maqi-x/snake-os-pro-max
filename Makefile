@@ -1,15 +1,30 @@
-CC   ?= gcc
-NASM ?= nasm
-LD   ?= ld
+CC     ?= gcc
+NASM   ?= nasm
+LD     ?= ld
+LIMINE ?= limine
 
 WARNINGS := -Wall -Wextra -Werror=implicit-fallthrough
-INCLUDES := -Iinclude
+INCLUDES := -Iinclude -Ideps/limine
 
-CFLAGS  := -std=gnu11 -m32 -ffreestanding -nostdinc -fno-pie -fno-pic \
-           -fno-stack-protector -fno-unwind-tables $(INCLUDES) $(WARNINGS)
+CFLAGS  := -std=gnu11 -m64 -ffreestanding -nostdinc -fno-pie -fno-pic \
+           -fno-stack-protector -fno-unwind-tables -mno-red-zone \
+           -mcmodel=kernel $(INCLUDES) $(WARNINGS)
 
-ASFLAGS := -f elf32
-LDFLAGS := -m elf_i386 -T linker.ld --build-id=none
+ASFLAGS := -f elf64
+LDFLAGS := -m elf_x86_64 -T linker.ld --build-id=none
+
+LIMINE_SHARE ?= /usr/share/limine
+LIMINE_BOOT  := limine-bios.sys limine-bios-cd.bin limine-uefi-cd.bin
+LIMINE_FILES := $(addprefix $(LIMINE_SHARE)/, $(LIMINE_BOOT) BOOTX64.EFI)
+
+XORRISO_FLAGS :=                                    \
+	-as mkisofs -R -r -J                            \
+	-b boot/limine/limine-bios-cd.bin -no-emul-boot \
+	-boot-load-size 4 -boot-info-table              \
+	-hfsplus -apm-block-size 2048                   \
+	--efi-boot boot/limine/limine-uefi-cd.bin       \
+	-efi-boot-part --efi-boot-image                 \
+	--protective-msdos-label
 
 BUILD_DIR := build
 OUT_DIR   := out
@@ -29,11 +44,13 @@ ISO    := $(OUT_DIR)/snake-os.iso
 
 all: $(ISO)
 
-$(ISO): $(KERNEL) boot/grub.cfg
-	@mkdir -p $(ISO_DIR)/boot/grub $(OUT_DIR)
+$(ISO): $(KERNEL) boot/limine.conf $(LIMINE_FILES)
+	@mkdir -p $(ISO_DIR)/boot/limine $(ISO_DIR)/EFI/BOOT $(OUT_DIR)
 	cp $(KERNEL) $(ISO_DIR)/boot/snake-os.bin
-	cp boot/grub.cfg $(ISO_DIR)/boot/grub/grub.cfg
-	grub-mkrescue -o $(ISO) $(ISO_DIR)
+	cp boot/limine.conf $(addprefix $(LIMINE_SHARE)/,$(LIMINE_BOOT)) $(ISO_DIR)/boot/limine/
+	cp $(LIMINE_SHARE)/BOOTX64.EFI $(ISO_DIR)/EFI/BOOT/BOOTX64.EFI
+	xorriso $(XORRISO_FLAGS) $(ISO_DIR) -o $(ISO)
+	$(LIMINE) bios-install $(ISO)
 
 $(KERNEL): $(OBJS) linker.ld
 	@mkdir -p $(dir $@)
@@ -51,4 +68,4 @@ clean:
 	rm -rf $(BUILD_DIR) $(OUT_DIR)
 
 run: $(ISO)
-	qemu-system-i386 -cdrom $(ISO)
+	qemu-system-x86_64 -cdrom $(ISO)

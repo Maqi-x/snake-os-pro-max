@@ -1,4 +1,4 @@
-OUTPUT_FORMAT(elf32-i386)
+OUTPUT_FORMAT(elf64-x86-64)
 ENTRY(start)
 
 PHDRS
@@ -9,22 +9,25 @@ PHDRS
 
 SECTIONS
  {
-   . = 0x100000;
+   . = 0xffffffff80000000;
+   . = ALIGN(CONSTANT(MAXPAGESIZE));
 
-   .multiboot : ALIGN(8) {
-     *(.multiboot)
+   .limine_requests : ALIGN(8) {
+     KEEP(*(.limine_requests_start))
+     KEEP(*(.limine_requests))
+     KEEP(*(.limine_requests_end))
    } :text
 
-   .text : {
+   .text : ALIGN(CONSTANT(MAXPAGESIZE)) {
      *(.text*)
      *(.rodata*)
    } :text
 
-   .data : {
+   .data : ALIGN(CONSTANT(MAXPAGESIZE)) {
      *(.data*)
    } :data
 
-   .bss : {
+   .bss : ALIGN(CONSTANT(MAXPAGESIZE)) {
      *(.bss*)
      *(COMMON)
    } :data

@@ -7,7 +7,7 @@ typedef unsigned short     u16;
 typedef unsigned int       u32;
 typedef unsigned long long u64;
 
-typedef u32 uptr;
+typedef u64 uptr;
 static_assert(sizeof(uptr) == sizeof(void*), "uptr must be the same size as void*");
 
 typedef u8 byte;
