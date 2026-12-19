@@ -1,4 +1,6 @@
 build/
 out/
 
+.local/
+
 compile_flags.txt
