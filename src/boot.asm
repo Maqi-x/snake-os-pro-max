@@ -10,10 +10,21 @@ section .multiboot
     dd header_end - header_start
     dd 0x100000000 - (0xe85250d6 + 0 + (header_end - header_start))
 
+    ; Framebuffer tag
     align 8
-    dw 0
-    dw 0
-    dd 8
+    dw 5           ; Type = 5
+    dw 0           ; Flags = 0
+    dd 20          ; Size = 20
+    dd 1600        ; Preferred width
+    dd 900         ; Preferred height
+    dd 32          ; Preferred bpp
+
+    ; End tag
+    align 8
+    dw 0           ; Type = 0
+    dw 0           ; Flags = 0
+    dd 8           ; Size = 8
+
   header_end:
 
 ; The stack

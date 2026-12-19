@@ -8,8 +8,13 @@ typedef struct {
         const char* name;
     } bootloader;
     struct {
-        // TODO
+        u8   type;
+        u32* buffer;
+        u32  pitch;
+        u32  width;
+        u32  height;
+        u8   bpp;
     } fb;
 } bootinfo_t;
 
-bootinfo_t bootinfo_from_mb2(mb2_bootinfo_t* mb2bi);
+void bootinfo_from_mb2(bootinfo_t* bi, mb2_bootinfo_t* mb2bi);

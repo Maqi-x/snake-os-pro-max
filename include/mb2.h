@@ -14,10 +14,22 @@ enum {
     MB2_TAG_FRAMEBUFFER     = 8,
 };
 
-typedef struct {
-    u32 type;
-    u32 size;
-    byte data[];
+typedef union {
+    struct {
+        u32 type;
+        u32 size;
+        byte data[];
+    };
+    struct {
+        u32 _[2];
+        u64 addr;
+        u32 pitch;
+        u32 width;
+        u32 height;
+        u8  bpp;
+        u8  type;
+        u16 reserved;
+    } fb;
 } mb2_tag_t;
 
 #define MB2_MAGIC 0x36D76289
