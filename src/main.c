@@ -17,7 +17,7 @@ static volatile struct limine_framebuffer_request framebuffer_request = {
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
-void smain(void) {
+void start() {
     volatile struct limine_framebuffer_response* response = framebuffer_request.response;
 
     if (!response || response->framebuffer_count == 0) halt();

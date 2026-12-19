@@ -1,5 +1,4 @@
 CC     ?= gcc
-NASM   ?= nasm
 LD     ?= ld
 LIMINE ?= limine
 
@@ -10,7 +9,6 @@ CFLAGS  := -std=gnu11 -m64 -ffreestanding -nostdinc -fno-pie -fno-pic \
            -fno-stack-protector -fno-unwind-tables -mno-red-zone \
            -mcmodel=kernel $(INCLUDES) $(WARNINGS)
 
-ASFLAGS := -f elf64
 LDFLAGS := -m elf_x86_64 -T linker.ld --build-id=none
 
 LIMINE_SHARE ?= /usr/share/limine
@@ -31,11 +29,8 @@ OUT_DIR   := out
 OBJ_DIR   := $(BUILD_DIR)/obj
 ISO_DIR   := $(BUILD_DIR)/iso
 
-SRC_C   := $(wildcard src/*.c)
-SRC_ASM := $(wildcard src/*.asm)
-
-OBJS := $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(SRC_C)) \
-		$(patsubst src/%.asm,$(OBJ_DIR)/%.o,$(SRC_ASM))
+SRCS := $(wildcard src/*.c)
+OBJS := $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(SRCS))
 
 KERNEL := $(BUILD_DIR)/snake-os.bin
 ISO    := $(OUT_DIR)/snake-os.iso
@@ -59,10 +54,6 @@ $(KERNEL): $(OBJS) linker.ld
 $(OBJ_DIR)/%.o: src/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $< -c -o $@
-
-$(OBJ_DIR)/%.o: src/%.asm
-	@mkdir -p $(dir $@)
-	$(NASM) $(ASFLAGS) $< -o $@
 
 clean:
 	rm -rf $(BUILD_DIR) $(OUT_DIR)
