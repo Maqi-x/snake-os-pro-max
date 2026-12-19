@@ -2,9 +2,11 @@ CC   ?= gcc
 NASM ?= nasm
 LD   ?= ld
 
-CFLAGS := 													   \
-	-std=gnu11 -m32 -ffreestanding -nostdinc -fno-pie -fno-pic \
-    -fno-stack-protector -fno-unwind-tables -Wall -Wextra
+WARNINGS := -Wall -Wextra -Werror=implicit-fallthrough
+INCLUDES := -Iinclude
+
+CFLAGS  := -std=gnu11 -m32 -ffreestanding -nostdinc -fno-pie -fno-pic \
+           -fno-stack-protector -fno-unwind-tables $(INCLUDES) $(WARNINGS)
 
 ASFLAGS := -f elf32
 LDFLAGS := -m elf_i386 -T linker.ld --build-id=none
