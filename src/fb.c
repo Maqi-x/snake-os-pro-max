@@ -29,6 +29,7 @@ bool fb_from_limine_resp(fb_t* fb, volatile const struct limine_framebuffer_resp
     if (resp->framebuffer_count == 0) return false;
     return fb_from_limine(fb, resp->framebuffers[0]);
 }
+
 // source: https://wiki.osdev.org/Limine_Bare_Bones
 static uint32_t fb_channel(uint8_t value, uint8_t mask_size, uint8_t mask_shift) {
     uint64_t max = ((uint64_t)1 << mask_size) - 1;
