@@ -1,6 +1,7 @@
+#include <limine.h>
 #include <halt.h>
 #include <defs.h>
-#include <limine.h>
+#include <fb.h>
 
 __attribute__((used, section(".limine_requests_start")))
 static volatile uint64_t limine_requests_start_marker[] = LIMINE_REQUESTS_START_MARKER;
@@ -18,20 +19,14 @@ __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
 void start() {
-    volatile struct limine_framebuffer_response* response = framebuffer_request.response;
+    fb_t fb;
+    fb_from_limine_resp(&fb, framebuffer_request.response);
 
-    if (!response || response->framebuffer_count == 0) halt();
+    fb_fill_rect(&fb, rect(.x = 100, .y = 100, .w = 180, .h = 180), color(240, 20,  20));
+    fb_fill_rect(&fb, rect(.x = 300, .y = 100, .w = 100, .h = 100), color(20,  240, 20));
+    fb_fill_rect(&fb, rect(.x = 420, .y = 100, .w = 50,  .h = 50),  color(20,  20,  240));
+    fb_fill_rect(&fb, rect(.x = 490, .y = 100, .w = 25,  .h = 25),  color(240, 240, 20));
 
-    struct limine_framebuffer* framebuffer = response->framebuffers[0];
-    if (framebuffer->memory_model != LIMINE_FRAMEBUFFER_RGB || framebuffer->bpp != 32)
-        halt();
-
-    u32* buffer = (u32*)framebuffer->address;
-    u32 pitch = framebuffer->pitch / 4;
-
-    for (u32 x = 0; x < 200; ++x)
-        for (u32 y = 0; y < 200; ++y)
-            buffer[y * pitch + x] = 0xFF0000;
 
     halt();
 }
