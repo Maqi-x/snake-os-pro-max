@@ -7,7 +7,8 @@ INCLUDES := -Iinclude -Ideps/limine
 
 CFLAGS  := -std=gnu11 -m64 -ffreestanding -nostdinc -fno-pie -fno-pic \
            -fno-stack-protector -fno-unwind-tables -mno-red-zone \
-           -mcmodel=kernel $(INCLUDES) $(WARNINGS)
+           -mno-sse -mno-sse2 -mno-mmx -mcmodel=kernel \
+		   $(INCLUDES) $(WARNINGS)
 
 LDFLAGS := -m elf_x86_64 -T linker.ld --build-id=none
 
