@@ -43,8 +43,13 @@ void start() {
     text_t hello = T(&font_zcool, color(255, 255, 255), "Hello, world!");
     text_t goodbye = T(&font_sixtyfour, color(255, 255, 255), "Goodbye, world!");
 
-    text_render(&fb, &hello, point(.x = 100, .y = 470), 1);
-    text_render(&fb, &goodbye, point(.x = 100, .y = 500), 1);
+    text_render(&fb, &hello, point(.x = 100, .y = 500), 1);
+    text_render(&fb, &goodbye, point(.x = 100, .y = 580), 1);
+
+    text_render(&fb, &hello, point(.x = 300, .y = 500), 2);
+    text_render(&fb, &goodbye, point(.x = 100, .y = 680), 2);
+
+    text_render(&fb, &hello, point(.x = 500, .y = 550), 3);
 
     halt();
 }

@@ -6,8 +6,6 @@ static inline bool pixel(glyph_t* glyph, u8 x, u8 y) {
 }
 
 void text_render(fb_t* fb, text_t* text, point_t point, u8 scale) {
-    (void)scale; // TODO
-
     if (fb == 0 || text == 0 || text->content == 0 || text->font == 0)
         return;
 
@@ -22,8 +20,11 @@ void text_render(fb_t* fb, text_t* text, point_t point, u8 scale) {
         for (u32 x = 0; x < glyph->width; ++x)
             for (u32 y = 0; y < FONT_HEIGHT; ++y)
                 if (pixel(glyph, x, y))
-                    fb_draw_pixel(fb, point(point.x + x, point.y + y), text->color);
+                    fb_fill_rect(fb,
+                        rect(point.x + x * scale, point.y + y * scale,
+                             scale, scale),
+                        text->color);
 
-        point.x += glyph->width;
+        point.x += glyph->width * scale;
     }
 }
