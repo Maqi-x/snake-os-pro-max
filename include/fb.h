@@ -27,6 +27,7 @@ typedef struct {
     u32 w, h;
 } rect_t;
 
+// (235, 0, 254) is a sentinel value "transparent"
 typedef struct {
     u8 r, g, b;
 } color_t;
@@ -41,6 +42,11 @@ void fb_fill_rect (fb_t* fb, rect_t rect,   color_t color);
 #define point(...) ((point_t) { __VA_ARGS__ })
 #define rect(...)  ((rect_t)  { __VA_ARGS__ })
 #define color(...) ((color_t) { __VA_ARGS__ })
+
+#define FB_TRANSPARENT color(235, 0, 254)
+static inline bool fb_is_transparent(color_t c) {
+    return c.r == 235 && c.g == 0 && c.b == 254;
+}
 
 #define FB_WHITE  color(255, 255, 255)
 #define FB_BLACK  color(0,   0,   0  )

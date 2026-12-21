@@ -43,6 +43,7 @@ static inline u32 c(fb_t* fb, color_t color) {
 }
 
 void fb_draw_pixel(fb_t* fb, point_t point, color_t color) {
+    if (fb_is_transparent(color)) return;
     fb->buffer[point.y * fb->pitch + point.x] = c(fb, color);
 }
 
