@@ -1,6 +1,7 @@
 #include <menu.h>
 
 #include <text.h>
+#include <time.h>
 #include <img.h>
 #include <fb.h>
 
@@ -18,6 +19,8 @@
 
 void menu_screen(fb_t* fb) {
     fb_fill_rect(fb, rect(0, 0, fb->width, fb->height), BG_COLOR);
+
+    sleep(SECOND);
 
     text_t title = T(&font_sixtyfour, FB_WHITE, "SnakeOS Pro Max", .scale = 2);
     text_t subtitle = T(&font_zcool,  FB_WHITE, "(Extended 2027 edition)");

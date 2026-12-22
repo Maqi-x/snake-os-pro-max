@@ -1,6 +1,7 @@
 #include <limine.h>
 #include <halt.h>
 #include <menu.h>
+#include <time.h>
 #include <defs.h>
 #include <fb.h>
 
@@ -20,6 +21,8 @@ __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
 void start() {
+    init_timer();
+
     fb_t fb;
     fb_from_limine_resp(&fb, framebuffer_request.response);
 
