@@ -8,11 +8,12 @@ bool fb_from_limine(fb_t* fb, volatile const struct limine_framebuffer* lfb) {
         return false;
 
     fb->buffer = (volatile u32*)lfb->address;
-    fb->pitch  = lfb->pitch / 4;
 
-    fb->width  = (u32)lfb->width;
-    fb->height = (u32)lfb->height;
-    fb->bpp    = (u8)lfb->bpp;
+    fb->bpp   = (u8)lfb->bpp;
+    fb->pitch = lfb->pitch / 4;
+
+    fb->actual_width  = (u32)lfb->width;
+    fb->actual_height = (u32)lfb->height;
 
     fb->mask_size.r = lfb->red_mask_size;
     fb->mask_size.g = lfb->green_mask_size;
@@ -42,9 +43,23 @@ static inline u32 c(fb_t* fb, color_t color) {
          | fb_channel(color.b, fb->mask_size.b, fb->mask_shift.b);
 }
 
+static u32 s(u32 component, u32 actual_size, u32 logical_size) {
+    return component * actual_size / logical_size;
+}
+
 void fb_draw_pixel(fb_t* fb, point_t point, color_t color) {
     if (fb_is_transparent(color)) return;
-    fb->buffer[point.y * fb->pitch + point.x] = c(fb, color);
+
+    u32 sx = s(point.x,     fb->actual_width,  FB_WIDTH);
+    u32 sy = s(point.y,     fb->actual_height, FB_HEIGHT);
+    u32 w  = s(point.x + 1, fb->actual_width,  FB_WIDTH)  - sx;
+    u32 h  = s(point.y + 1, fb->actual_height, FB_HEIGHT) - sy;
+
+    u32 pixel = c(fb, color);
+
+    for (u32 x = sx; x < sx + w; ++x)
+        for (u32 y = sy; y < sy + h; ++y)
+            fb->buffer[y * fb->pitch + x] = pixel;
 }
 
 void fb_draw_rect(fb_t* fb, rect_t rect, color_t color); // TODO

@@ -3,12 +3,17 @@
 #include <limine.h>
 #include <defs.h>
 
+#define FB_WIDTH  1280
+#define FB_HEIGHT 720
+
 typedef struct {
     volatile u32* buffer;
-    u32 width;
-    u32 height;
+
     u8  bpp;
     u16 pitch;
+
+    u32 actual_width;
+    u32 actual_height;
 
     struct {
         u8 r, g, b;

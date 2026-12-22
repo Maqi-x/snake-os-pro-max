@@ -24,7 +24,7 @@
 #define TEXT_COLOR_2 color(255, 255, 255)
 
 void menu_screen(fb_t* fb) {
-    fb_fill_rect(fb, rect(0, 0, fb->width, fb->height), BG_COLOR);
+    fb_fill_rect(fb, rect(0, 0, FB_WIDTH, FB_HEIGHT), BG_COLOR);
 
     text_t title = T(&font_sixtyfour, FB_WHITE, "SnakeOS Pro Max", .scale = 2);
     text_t subtitle = T(&font_zcool,  FB_WHITE, "(Extended 2027 edition)");
@@ -33,14 +33,14 @@ void menu_screen(fb_t* fb) {
     text_t start = T(&font_sixtyfour, TEXT_COLOR_1, "TO START",    .scale = 2);
 
     u32 width = text_width(&title);
-    u32 x = fb->width / 2 - width / 2;
+    u32 x = FB_WIDTH / 2 - width / 2;
 
     text_render(fb, &title,    point(x,     TITLE_Y));
     text_render(fb, &subtitle, point(x + 5, SUBTITLE_Y));
 
     img_render(fb, &img_snake,
-        point(fb->width  - img_snake.w * IMAGE_SCALE - IMAGE_SHIFT_X,
-              fb->height - img_snake.h * IMAGE_SCALE - IMAGE_SHIFT_Y),
+        point(FB_WIDTH  - img_snake.w * IMAGE_SCALE - IMAGE_SHIFT_X,
+              FB_HEIGHT - img_snake.h * IMAGE_SCALE - IMAGE_SHIFT_Y),
         IMAGE_SCALE);
 
     duration_t dur = START_DURATION;
