@@ -7,15 +7,15 @@
 
 #define BG_COLOR color(4, 128, 37)
 
-#define TITLE_Y    25
-#define SUBTITLE_Y 95
+#define TITLE_Y    40
+#define SUBTITLE_Y 110
 
 #define IMAGE_SCALE   14
-#define IMAGE_SHIFT_X 125
-#define IMAGE_SHIFT_Y 80
+#define IMAGE_SHIFT_X 130
+#define IMAGE_SHIFT_Y 60
 
-#define PRESS_Y 300
-#define START_Y 400
+#define PRESS_Y 310
+#define START_Y 410
 
 #define START_DURATION (SECOND / 8)
 #define MAX_DURATION   (SECOND - 200)
