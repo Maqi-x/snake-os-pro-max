@@ -35,7 +35,7 @@ void start() {
     u32 x = fb.width / 2 - width / 2;
 
     text_render(&fb, &title,    point(.x = x,     .y = 25));
-    text_render(&fb, &subtitle, point(.x = x + 5, .y = 80));
+    text_render(&fb, &subtitle, point(.x = x + 5, .y = 95));
 
     img_render(&fb, &img_snake, point(fb.width - img_snake.w * 12 - 35, fb.height - img_snake.h * 12 - 45), 12);
 
