@@ -11,8 +11,8 @@
 #define SUBTITLE_Y 95
 
 #define IMAGE_SCALE   14
-#define IMAGE_SHIFT_X 35
-#define IMAGE_SHIFT_Y 85
+#define IMAGE_SHIFT_X 125
+#define IMAGE_SHIFT_Y 80
 
 #define PRESS_Y 300
 #define START_Y 400
