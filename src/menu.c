@@ -1,11 +1,12 @@
-#include <menu.h>
-
+#include <input.h>
 #include <text.h>
 #include <time.h>
 #include <img.h>
 #include <fb.h>
 
 #define BG_COLOR color(4, 128, 37)
+
+#define SCANS_PER_SLEEP 10
 
 #define TITLE_Y    40
 #define SUBTITLE_Y 110
@@ -59,7 +60,14 @@ void menu_screen(fb_t* fb) {
         text_render(fb, &press, point(x, PRESS_Y));
         text_render(fb, &start, point(x, START_Y));
 
-        sleep(dur);
+        for (u8 i = 0; i < SCANS_PER_SLEEP; ++i) {
+            scancode_t sc = scan();
+            keycode_t kc = pressed(sc);
+            if (kc == KEYCODE_SPACE)
+                return;
+
+            sleep(dur / SCANS_PER_SLEEP);
+        }
 
         dur = dur * 15 / 14;
         if (dur > MAX_DURATION)

@@ -1,6 +1,5 @@
 #include <limine.h>
 #include <halt.h>
-#include <menu.h>
 #include <time.h>
 #include <defs.h>
 #include <fb.h>
@@ -20,6 +19,9 @@ static volatile struct limine_framebuffer_request framebuffer_request = {
 __attribute__((used, section(".limine_requests_end")))
 static volatile uint64_t limine_requests_end_marker[] = LIMINE_REQUESTS_END_MARKER;
 
+void snake_game(fb_t* fb);
+void menu_screen(fb_t* fb);
+
 void start() {
     init_timer();
 
@@ -28,5 +30,6 @@ void start() {
         halt();
 
     menu_screen(&fb);
+    snake_game(&fb);
     halt();
 }
