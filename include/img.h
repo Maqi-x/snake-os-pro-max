@@ -21,4 +21,6 @@ static inline void img_render(fb_t* fb, img_t* img, point_t point, u8 scale) {
                 img->data[y * img->w + x]);
 }
 
-extern img_t img_snake;
+extern img_t
+    img_snake,
+    img_panic;

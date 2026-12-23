@@ -2,6 +2,7 @@
 
 #include <defs.h>
 #include <font.h>
+#include <str.h>
 #include <fb.h>
 
 typedef struct {
@@ -19,6 +20,15 @@ typedef struct {
         .color = (COLOR),            \
         .font = (FONT),              \
         __VA_ARGS__                  \
+    })
+
+#define Td(FONT, COLOR, CONTENT, ...) \
+    ((text_t) {                       \
+        .content = (CONTENT),         \
+        .len = strlen(CONTENT),       \
+        .color = (COLOR),             \
+        .font = (FONT),               \
+        __VA_ARGS__                   \
     })
 
 // if scale is 2, each glyph's pixel is drawn as a 2x2 square

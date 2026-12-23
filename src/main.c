@@ -31,5 +31,6 @@ void start() {
 
     menu_screen(&fb);
     snake_game(&fb);
-    halt();
+
+    panic(&fb, "Main game loop exited");
 }
