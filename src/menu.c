@@ -24,7 +24,7 @@
 #define TEXT_COLOR_2 color(255, 255, 255)
 
 void menu_screen(fb_t* fb) {
-    fb_fill_rect(fb, rect(0, 0, FB_WIDTH, FB_HEIGHT), BG_COLOR);
+    fb_paint(fb, BG_COLOR);
 
     text_t title = T(&font_sixtyfour, FB_WHITE, "SnakeOS Pro Max", .scale = 2);
     text_t subtitle = T(&font_zcool,  FB_WHITE, "(Extended 2027 edition)");

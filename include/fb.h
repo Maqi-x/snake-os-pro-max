@@ -41,8 +41,10 @@ bool fb_from_limine(fb_t* fb, volatile const struct limine_framebuffer* lfb);
 bool fb_from_limine_resp(fb_t* fb, volatile const struct limine_framebuffer_response* resp);
 
 void fb_draw_pixel(fb_t* fb, point_t point, color_t color);
-void fb_draw_rect (fb_t* fb, rect_t rect,   color_t color);
-void fb_fill_rect (fb_t* fb, rect_t rect,   color_t color);
+void fb_draw_rect (fb_t* fb, rect_t  rect,  color_t color);
+void fb_fill_rect (fb_t* fb, rect_t  rect,  color_t color);
+
+void fb_paint(fb_t* fb, color_t color);
 
 #define point(...) ((point_t) { __VA_ARGS__ })
 #define rect(...)  ((rect_t)  { __VA_ARGS__ })

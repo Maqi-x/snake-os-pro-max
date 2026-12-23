@@ -69,3 +69,7 @@ void fb_fill_rect(fb_t* fb, rect_t rect, color_t color) {
         for (u32 y = rect.y; y < rect.y + rect.h; ++y)
             fb_draw_pixel(fb, point(x, y), color);
 }
+
+void fb_paint(fb_t* fb, color_t color) {
+    fb_fill_rect(fb, rect(0, 0, FB_WIDTH, FB_HEIGHT), color);
+}

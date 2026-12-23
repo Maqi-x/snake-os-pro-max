@@ -24,7 +24,8 @@ void start() {
     init_timer();
 
     fb_t fb;
-    fb_from_limine_resp(&fb, framebuffer_request.response);
+    if (!fb_from_limine_resp(&fb, framebuffer_request.response))
+        halt();
 
     menu_screen(&fb);
     halt();
