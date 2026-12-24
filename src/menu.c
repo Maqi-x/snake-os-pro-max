@@ -1,7 +1,7 @@
-#include <input.h>
 #include <text.h>
 #include <time.h>
 #include <img.h>
+#include <ps2.h>
 #include <fb.h>
 
 #define BG_COLOR color(4, 128, 37)
@@ -61,12 +61,13 @@ void menu_screen(fb_t* fb) {
         text_render(fb, &start, point(x, START_Y));
 
         for (u8 i = 0; i < SCANS_PER_SLEEP; ++i) {
-            scancode_t sc = scan();
-            keycode_t kc = pressed(sc);
-            if (kc == KEYCODE_SPACE)
-                return;
-
             sleep(dur / SCANS_PER_SLEEP);
+            if (!ps2_data_ready()) continue;
+
+            ps2_scancode_t sc = ps2_scan();
+            ps2_keycode_t kc = ps2_pressed(sc);
+            if (kc == PS2_KC_SPACE)
+                return;
         }
 
         dur = dur * 15 / 14;

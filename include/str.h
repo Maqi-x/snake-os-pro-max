@@ -9,3 +9,4 @@ static inline u32 strlen(const char* s) {
 }
 
 void* memset(void* ptr, int value, u64 num);
+void* memcpy(void* dst, const void* src, u64 n);

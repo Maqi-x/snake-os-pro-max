@@ -1,5 +1,6 @@
 #include <defs.h>
 #include <halt.h>
+#include <ps2.h>
 #include <fb.h>
 
 #define BG_COLOR color(1, 18, 1)
@@ -17,6 +18,13 @@ typedef enum {
     RIGHT,
 } direction_t;
 
+static direction_t opposite[] = {
+    [UP] = DOWN,
+    [DOWN] = UP,
+    [LEFT] = RIGHT,
+    [RIGHT] = LEFT
+};
+
 // We could just use `point_t`, but I think it's actually cleaner
 // to have two separate types, since `point_t` represents a point
 // on the screen and `segment_t` is a point on the game's grid
@@ -29,7 +37,11 @@ typedef struct {
 typedef struct {
     segment_t body[MAX_SEGMENTS];
     u16 length;
-    direction_t dir;
+
+    struct {
+        direction_t curr;
+        direction_t prev;
+    } dir;
 } snake_t;
 
 typedef struct {
@@ -37,12 +49,59 @@ typedef struct {
     color_t color;
 } food_t;
 
+typedef struct {
+    snake_t snake;
+} gamedata_t;
+
+void handle_input(gamedata_t* game) {
+    while (ps2_data_ready()) {
+        ps2_scancode_t sc = ps2_scan();
+        ps2_keycode_t kc = ps2_pressed(sc);
+        if (!kc) continue;
+
+        direction_t newdir;
+        switch (kc) {
+        case PS2_KC_W: case PS2_KC_UP:    newdir = UP;    break;
+        case PS2_KC_A: case PS2_KC_LEFT:  newdir = LEFT;  break;
+        case PS2_KC_S: case PS2_KC_DOWN:  newdir = DOWN;  break;
+        case PS2_KC_D: case PS2_KC_RIGHT: newdir = RIGHT; break;
+        }
+
+        if (newdir != opposite[game->snake.dir.prev]) {
+            game->snake.dir.curr = newdir;
+        }
+    }
+}
+
+void update_snake(gamedata_t* game) {
+    //segment_t old_tail = game->snake.body[game->snake.length - 1];
+    for (u16 i = game->snake.length - 1; i > 0; i--)
+        game->snake.body[i] = game->snake.body[i - 1];
+
+    game->snake.dir.prev = game->snake.dir.curr;
+    switch (game->snake.dir.curr) {
+    case UP:    game->snake.body[0].y -= 1; break;
+    case DOWN:  game->snake.body[0].y += 1; break;
+    case LEFT:  game->snake.body[0].x -= 1; break;
+    case RIGHT: game->snake.body[0].x += 1; break;
+    }
+
+    segment_t head = game->snake.body[0];
+    if (head.x >= GRID_WIDTH || head.y >= GRID_HEIGHT) {
+        // TODO: gameover
+    }
+
+    // TODO: check self collision
+}
+
+// TODO: smooth movement
 // TODO: draw circles instead of squares
-void draw_snake(fb_t* fb, snake_t* snake) {
-    for (u16 i = 0; i < snake->length; ++i) {
+void draw_snake(fb_t* fb, gamedata_t* game) {
+    fb_paint(fb, BG_COLOR); //< TODO: definitely remove this
+    for (u16 i = 0; i < game->snake.length; ++i) {
         rect_t seg = rect(
-            snake->body[i].x * SEG_SIZE,
-            snake->body[i].y * SEG_SIZE,
+            game->snake.body[i].x * SEG_SIZE,
+            game->snake.body[i].y * SEG_SIZE,
             SEG_SIZE, SEG_SIZE
         );
 
@@ -68,9 +127,16 @@ void snake_game(fb_t* fb) {
             { 15, 14 }, { 15, 15 }, { 15, 16 },
         },
         .length = 39,
-        .dir = RIGHT,
+        .dir = { RIGHT, RIGHT },
     };
 
-    draw_snake(fb, &snake);
-    halt();
+    gamedata_t game = {
+        .snake = snake,
+    };
+
+    while (true) {
+        handle_input(&game);
+        update_snake(&game);
+        draw_snake(fb, &game);
+    }
 }
