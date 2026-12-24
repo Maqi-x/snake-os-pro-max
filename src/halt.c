@@ -29,7 +29,7 @@ _Noreturn void panic(fb_t* fb, const char* msg) {
     img_render(fb, &img_panic,
         point(FB_WIDTH  - img_panic.w * IMAGE_SCALE - IMAGE_SHIFT_X,
               FB_HEIGHT / 2 - img_panic.h * IMAGE_SCALE / 2 + IMAGE_SHIFT_Y),
-        IMAGE_SCALE);
+        IMAGE_SCALE, FB_WHITE);
 
     text_t panic = T(&font_sixtyfour, TEXT_COLOR, "SNAKE PANIC", .scale = 3);
 

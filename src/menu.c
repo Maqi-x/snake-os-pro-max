@@ -42,7 +42,7 @@ void menu_screen(fb_t* fb) {
     img_render(fb, &img_snake,
         point(FB_WIDTH  - img_snake.w * IMAGE_SCALE - IMAGE_SHIFT_X,
               FB_HEIGHT - img_snake.h * IMAGE_SCALE - IMAGE_SHIFT_Y),
-        IMAGE_SCALE);
+        IMAGE_SCALE, FB_WHITE);
 
     duration_t dur = START_DURATION;
     bool variable_name = false;

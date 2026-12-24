@@ -55,6 +55,17 @@ static inline bool fb_is_transparent(color_t c) {
     return c.r == 235 && c.g == 0 && c.b == 254;
 }
 
+static inline color_t fb_colormod(color_t x, color_t y) {
+    if (fb_is_transparent(x)) return FB_TRANSPARENT;
+    if (fb_is_transparent(y)) return FB_TRANSPARENT;
+
+    return color(
+        .r = (u8)(((u16)x.r * y.r) / 255),
+        .g = (u8)(((u16)x.g * y.g) / 255),
+        .b = (u8)(((u16)x.b * y.b) / 255),
+    );
+}
+
 #define FB_WHITE  color(255, 255, 255)
 #define FB_BLACK  color(0,   0,   0  )
 #define FB_RED    color(255, 0,   0  )

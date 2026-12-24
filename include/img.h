@@ -10,7 +10,10 @@ typedef struct {
     color_t* data;
 } img_t;
 
-static inline void img_render(fb_t* fb, img_t* img, point_t point, u8 scale) {
+static inline void img_render(
+    fb_t* fb, img_t* img, point_t point,
+    u8 scale, color_t mod
+) {
     if (scale == 0) scale = 1;
 
     for (u32 x = 0; x < img->w; ++x)
@@ -18,7 +21,8 @@ static inline void img_render(fb_t* fb, img_t* img, point_t point, u8 scale) {
             fb_fill_rect(fb,
                 rect(point.x + x * scale, point.y + y * scale,
                      scale, scale),
-                img->data[y * img->w + x]);
+                fb_colormod(img->data[y * img->w + x], mod)
+            );
 }
 
 extern img_t
