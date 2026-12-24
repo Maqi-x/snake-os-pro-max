@@ -7,3 +7,5 @@ static inline u32 strlen(const char* s) {
     while (*p++);
     return p - s - 1;
 }
+
+void* memset(void* ptr, int value, u64 num);
