@@ -12,12 +12,18 @@
 #define GRID_HEIGHT 40
 #define SEG_SIZE 35
 
-typedef enum {
+// TODO: dynamic delay
+#define MOVE_DELAY 100
+#define MOVE_STEPS 10
+#define SMOOTH_MOVEMENT true
+
+typedef u8 direction_t;
+enum {
     UP,
     DOWN,
     LEFT,
     RIGHT,
-} direction_t;
+};
 
 static direction_t opposite[] = {
     [UP] = DOWN,
@@ -54,6 +60,38 @@ typedef struct {
     snake_t snake;
 } gamedata_t;
 
+rect_t segment(segment_t* seg) {
+    return rect(
+        seg->x * SEG_SIZE,
+        seg->y * SEG_SIZE,
+        SEG_SIZE,
+        SEG_SIZE,
+    );
+}
+
+direction_t direction(segment_t* from, segment_t* to) {
+    if (to->x > from->x) return RIGHT;
+    if (to->x < from->x) return LEFT;
+    if (to->y > from->y) return DOWN;
+    if (to->y < from->y) return UP;
+    return RIGHT;
+}
+
+// see https://imgur.com/a/EEegNDT
+rect_t cut(fb_t* fb, segment_t* seg, direction_t dir, u32 offset, u32 size) {
+    u32 x = (u32)seg->x * SEG_SIZE;
+    u32 y = (u32)seg->y * SEG_SIZE;
+
+    switch (dir) {
+    case RIGHT: return rect(x + offset, y,                   size, SEG_SIZE);
+    case LEFT:  return rect(x + SEG_SIZE - offset - size, y, size, SEG_SIZE);
+    case DOWN:  return rect(x, y + offset,                   SEG_SIZE, size);
+    case UP:    return rect(x, y + SEG_SIZE - offset - size, SEG_SIZE, size);
+    }
+
+    panic(fb, "unreachable");
+}
+
 void handle_input(gamedata_t* game) {
     while (ps2_data_ready()) {
         ps2_scancode_t sc = ps2_scan();
@@ -72,15 +110,6 @@ void handle_input(gamedata_t* game) {
             game->snake.dir.curr = newdir;
         }
     }
-}
-
-rect_t segment(segment_t* seg) {
-    return rect(
-        seg->x * SEG_SIZE,
-        seg->y * SEG_SIZE,
-        SEG_SIZE,
-        SEG_SIZE,
-    );
 }
 
 void update_snake(fb_t* fb, gamedata_t* game) {
@@ -103,9 +132,23 @@ void update_snake(fb_t* fb, gamedata_t* game) {
         halt();
     }
 
-    // TODO: smooth movement
-    fb_fill_rect(fb, segment(head),  FB_GREEN);
-    fb_fill_rect(fb, segment(&tail), BG_COLOR);
+    if (SMOOTH_MOVEMENT) {
+        direction_t hdir = game->snake.dir.curr;
+        direction_t tdir = direction(&tail, &game->snake.body[game->snake.length - 1]);
+        for (u8 step = 0; step < MOVE_STEPS; ++step) {
+            u32 start = (u32)step       * SEG_SIZE / MOVE_STEPS;
+            u32 end   = (u32)(step + 1) * SEG_SIZE / MOVE_STEPS;
+            u32 size  = end - start;
+
+            fb_fill_rect(fb, cut(fb, head,  hdir, start, size), FB_GREEN);
+            fb_fill_rect(fb, cut(fb, &tail, tdir, start, size), BG_COLOR);
+            sleep(MOVE_DELAY / MOVE_STEPS);
+        }
+    } else {
+        fb_fill_rect(fb, segment(head),  FB_GREEN);
+        fb_fill_rect(fb, segment(&tail), BG_COLOR);
+        sleep(MOVE_DELAY);
+    }
 
     // TODO: check self collision
 }
@@ -147,6 +190,5 @@ void snake_game(fb_t* fb) {
     while (true) {
         handle_input(&game);
         update_snake(fb, &game);
-        sleep(100);
     }
 }
