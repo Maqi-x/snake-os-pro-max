@@ -1,5 +1,6 @@
 #include <defs.h>
 #include <halt.h>
+#include <time.h>
 #include <ps2.h>
 #include <fb.h>
 
@@ -73,38 +74,46 @@ void handle_input(gamedata_t* game) {
     }
 }
 
-void update_snake(gamedata_t* game) {
-    //segment_t old_tail = game->snake.body[game->snake.length - 1];
+rect_t segment(segment_t* seg) {
+    return rect(
+        seg->x * SEG_SIZE,
+        seg->y * SEG_SIZE,
+        SEG_SIZE,
+        SEG_SIZE,
+    );
+}
+
+void update_snake(fb_t* fb, gamedata_t* game) {
+    segment_t tail = game->snake.body[game->snake.length - 1];
     for (u16 i = game->snake.length - 1; i > 0; i--)
         game->snake.body[i] = game->snake.body[i - 1];
 
+    segment_t* head = &game->snake.body[0];
+
     game->snake.dir.prev = game->snake.dir.curr;
     switch (game->snake.dir.curr) {
-    case UP:    game->snake.body[0].y -= 1; break;
-    case DOWN:  game->snake.body[0].y += 1; break;
-    case LEFT:  game->snake.body[0].x -= 1; break;
-    case RIGHT: game->snake.body[0].x += 1; break;
+    case UP:    head->y -= 1; break;
+    case DOWN:  head->y += 1; break;
+    case LEFT:  head->x -= 1; break;
+    case RIGHT: head->x += 1; break;
     }
 
-    segment_t head = game->snake.body[0];
-    if (head.x >= GRID_WIDTH || head.y >= GRID_HEIGHT) {
+    if (head->x >= GRID_WIDTH || head->y >= GRID_HEIGHT) {
         // TODO: gameover
+        halt();
     }
+
+    // TODO: smooth movement
+    fb_fill_rect(fb, segment(head),  FB_GREEN);
+    fb_fill_rect(fb, segment(&tail), BG_COLOR);
 
     // TODO: check self collision
 }
 
-// TODO: smooth movement
-// TODO: draw circles instead of squares
 void draw_snake(fb_t* fb, gamedata_t* game) {
     fb_paint(fb, BG_COLOR); //< TODO: definitely remove this
     for (u16 i = 0; i < game->snake.length; ++i) {
-        rect_t seg = rect(
-            game->snake.body[i].x * SEG_SIZE,
-            game->snake.body[i].y * SEG_SIZE,
-            SEG_SIZE, SEG_SIZE
-        );
-
+        rect_t seg = segment(&game->snake.body[i]);
         fb_fill_rect(fb, seg, FB_GREEN);
     }
 }
@@ -134,9 +143,10 @@ void snake_game(fb_t* fb) {
         .snake = snake,
     };
 
+    draw_snake(fb, &game);
     while (true) {
         handle_input(&game);
-        update_snake(&game);
-        draw_snake(fb, &game);
+        update_snake(fb, &game);
+        sleep(100);
     }
 }
